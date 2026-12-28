@@ -6,6 +6,7 @@ All notable changes to dsh-selection-toolbar are documented here.
 
 ### Fixed
 
+- **DSH 0.4 上划词后没有工具栏、也没有弹窗**：客户端仍把旧计时器服务 `timer` 列为必需依赖并读取 `ctx.get('timer')`，而 DSH 0.4 已将其改名为 `std:timer`；依赖一直无法满足，客户端插件不会激活。超时/延迟显示改用原生 `setTimeout` / `clearTimeout`，不再静态注入 `timer`，兼容 DSH 0.3 与 0.4；补充无宿主计时器服务时的回归测试。
 - **「引用」改用 dsh 0.2.2 的官方引用动作**：dsh 0.2.2 起，输入框有了原生引用
   （`inputActions.insertQuote`）——插入的是一块可删除的引用标签，发送时由平台编码成
   `> ` 引用块。插件此前仍走旧路径（把 `> ` markdown 文本直接 `setDraft` 进输入框），
