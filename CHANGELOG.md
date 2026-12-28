@@ -2,7 +2,7 @@
 
 All notable changes to dsh-selection-toolbar are documented here.
 
-## [Unreleased]
+## [1.3.2] - 2026-12-29
 
 ### Fixed
 
