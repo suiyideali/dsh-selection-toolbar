@@ -453,7 +453,6 @@ function runClientApply({ declaredSlots = [], hasConfigForms = true, cardProps }
   const ctx = {
     get(name) {
       if (name === 'slots') return slots
-      if (name === 'timer') return { timeout: () => () => {} }
       if (name === 'configForms') {
         return hasConfigForms
           ? {
@@ -469,6 +468,33 @@ function runClientApply({ declaredSlots = [], hasConfigForms = true, cardProps }
   apply(ctx)
   return { registered, injected, pending }
 }
+
+test('the client does not wait for the removed DSH 0.3 timer service', () => {
+  const match = bundle.match(/return\s*\{\s*inject:\s*(\[[^\]]*\])\s*,\s*apply\s*\}/)
+  assert.ok(match, 'client entry must declare its inject list next to apply')
+  const inject = new Function('return ' + match[1])()
+  assert.deepEqual(inject, ['sessions', 'slots'])
+})
+
+test('the selection popup uses native timers when no host timer service exists', async () => {
+  const { registered } = runClientApply({ declaredSlots: ['shell.overlay'] })
+  const popup = registered.find((r) => r.options.id === 'selection-toolbar')
+  assert.ok(popup, 'the selection popup must register into shell.overlay')
+  const delay = popup.component({ useSessions: () => {} }).props.delay
+  assert.equal(typeof delay, 'function')
+
+  let fired = false
+  const cancel = delay(() => { fired = true }, 5)
+  assert.equal(typeof cancel, 'function')
+  await new Promise((resolve) => setTimeout(resolve, 30))
+  assert.equal(fired, true, 'a delayed selection popup callback must run without the host timer')
+
+  let cancelled = false
+  const dispose = delay(() => { cancelled = true }, 10)
+  dispose()
+  await new Promise((resolve) => setTimeout(resolve, 25))
+  assert.equal(cancelled, false, 'cancelling a delayed callback must clear the native timer')
+})
 
 test('the plugin-manager surfaces are registered with the keys the page dispatches', () => {
   const { registered, injected, pending } = runClientApply({
